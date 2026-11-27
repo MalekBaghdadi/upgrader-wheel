@@ -17,6 +17,12 @@
 #
 # Scale: iron ingot 1024, gold ingot 2048, diamond 8192, emerald 2048, ender pearl 1024, nether star 139264.
 
+# ---------------------------------------------------------------- Basics
+# Dregora makes planks and sticks with a saw that is handed back. Pinned so that no recipe walk can charge the saw
+# to them (players saw sticks at 1600+ in 1.2.1): a log is 32, so 4 planks are 8 each and a stick is 4.
+minecraft:planks = 8
+minecraft:stick:0 = 4
+
 # ---------------------------------------------------------------- Potions
 # Potions can be bet, so a brewed potion is worth what it costs to brew (each step: what goes in x 1.25), never less
 # than brewedPotionFloor (config, 1 iron). A pin above the brewing cost would let anyone with a brewing stand make

@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.2.2] - 2026-11-27
+
+### Fixed
+- Sticks could be valued at 1600+ instead of 4. Sticks (4) and vanilla planks (8) are now fixed values in the
+  built-in pack list, so wooden tools and everything made from sticks are cheap again.
+
 ## [1.2.1] - 2026-11-03
 
 ### Changed
