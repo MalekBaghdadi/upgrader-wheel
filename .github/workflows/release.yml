@@ -1,9 +1,12 @@
 # Publishes a GitHub release when a version tag is pushed (git tag v1.2.0 && git push origin v1.2.0):
 # builds the mod and attaches the jar and the Windows installer, with that version's CHANGELOG section as notes.
+# A release published on the GitHub website (new tag v1.2.3 on main) works too: the files are added to it.
 name: Release
 on:
   push:
     tags: ['v*']
+  release:
+    types: [published]
 permissions:
   contents: write
 jobs:
@@ -11,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -21,9 +26,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          tag="${{ github.event.release.tag_name || github.ref_name }}"
+          version="${tag#v}"
           jar=$(ls build/libs/upgraderwheel-*.jar | grep -v -e -dev -e -sources | head -1)
           case "$jar" in *"-$version.jar") ;; *) echo "Built $jar, but the tag says $version (check mod_version)"; exit 1;; esac
           awk -v v="$version" '$0 ~ "^## \\[" v "\\]" {on=1; next} /^## \[/ {on=0} on' CHANGELOG.md > notes.md
-          gh release create "$GITHUB_REF_NAME" "$jar" install/install.ps1 install/Install-UpgraderWheel.bat \
-            --title "Upgrader Wheel $version" --notes-file notes.md
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$jar" install/install.ps1 install/Install-UpgraderWheel.bat --clobber
+            gh release edit "$tag" --title "Upgrader Wheel $version" --notes-file notes.md
+          else
+            gh release create "$tag" "$jar" install/install.ps1 install/Install-UpgraderWheel.bat \
+              --title "Upgrader Wheel $version" --notes-file notes.md
+          fi
